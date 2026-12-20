@@ -1,0 +1,9 @@
+.superpowers/
+.build/
+dist/
+releases/
+node_modules/
+*.zip
+*.log
+.env
+.env.*

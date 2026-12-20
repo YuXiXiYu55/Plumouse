@@ -1,0 +1,14 @@
+{
+  "name": "plumouse",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Windows desktop cursor studio for 点羽 Plumouse",
+  "scripts": {
+    "test": "node tests/ui.cjs",
+    "art": "node tools/art.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
