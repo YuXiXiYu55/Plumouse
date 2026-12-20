@@ -27,7 +27,7 @@ Run `.\tools\build.ps1 -Test` for the custom C# runner and Playwright checks. Ad
 
 Run `.\.build\tests\Tests.exe --frames` to benchmark offscreen clicks or `--window` to verify WebView2 with a simulated desktop. Check hotspots, stationary impacts, and restoration. The separate `--live-blade-15s` test changes the real pointer and requires explicit permission.
 
-On a clean Windows test account, `.\tests\Installer.ps1 -RunInstallCycle` installs, checks shortcuts, reinstalls, and uninstalls the package.
+On a clean Windows test account, `.\tests\Installer.ps1 -RunInstallCycle` checks installation, relocation, shortcuts, upgrades and removal. Use a checkout on another drive to exercise cross-drive moves.
 
 ## Commits and Pull Requests
 

@@ -26,7 +26,7 @@ async function test() {
         if (command==='keep') trialMs=0;
         if (command==='restore') { config=null; trialMs=0; }
         queueMicrotask(()=>api.dispatchEvent(new MessageEvent('message',{
-          data:{config,trialMs,version:'1.0.0',hotkey:true}
+          data:{config,trialMs,version:'1.0.1',hotkey:true}
         })));
       };
       window.chrome.webview = api;
@@ -41,7 +41,7 @@ async function test() {
     await page.waitForSelector('#hero svg');
     assert.equal(await text('#desktopState'),'仅预览');
     await click('#identity');
-    assert.equal(await text('#version'),'v1.0.0');
+    assert.equal(await text('#version'),'v1.0.1');
     await key('Escape');
     await click('#settings'); await click('#calm'); await key('Escape');
     assert.equal(await checked('#trail'),false);

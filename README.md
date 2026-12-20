@@ -4,8 +4,8 @@
 
 <p align="center">一点，振翅。为 Windows 桌面换一支会动的指针。</p>
 <p align="center">
-  <a href="https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.0/Plumouse-Setup-1.0.0-Windows-x64.exe"><strong>下载 Windows 安装版 · v1.0.0</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.0/Plumouse-1.0.0-Windows-x64.zip">便携版 ZIP</a>
+  <a href="https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.1/Plumouse-Setup-1.0.1-Windows-x64.exe"><strong>下载 Windows 安装版 · v1.0.1</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.1/Plumouse-1.0.1-Windows-x64.zip">便携版 ZIP</a>
   &nbsp; · &nbsp; <a href="https://github.com/YuXiXiYu55/Plumouse/releases/latest">最新发布</a>
 </p>
 
@@ -15,18 +15,20 @@
 
 ## 下载与安装
 
-1. 打开 [GitHub Releases](https://github.com/YuXiXiYu55/Plumouse/releases/latest)，在 **Assets** 里下载 [Plumouse-Setup-1.0.0-Windows-x64.exe](https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.0/Plumouse-Setup-1.0.0-Windows-x64.exe)。页面下方的 Source code 供开发者使用。
-2. 双击安装程序，按需勾选「创建桌面快捷方式」，点击「安装」。默认只为当前用户安装，无需管理员权限。开始菜单会自动添加「点羽 Plumouse」。
-3. 安装完成后启动点羽。首次打开只进入预览。若旧版仍在运行，先右击托盘图标选择「退出点羽」，再打开新版。
+1. 打开 [GitHub Releases](https://github.com/YuXiXiYu55/Plumouse/releases/latest)，在 **Assets** 里下载 [Plumouse-Setup-1.0.1-Windows-x64.exe](https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.1/Plumouse-Setup-1.0.1-Windows-x64.exe)。页面下方的 Source code 供开发者使用。
+2. 双击安装程序，在「安装位置」旁点 **「浏览…」**。选中 D 盘，安装位置会显示为 `D:\Plumouse`。也可以手动输入完整路径，例如 `D:\我的应用\点羽`。新位置请选择可写的空文件夹或尚未创建的目录。
+3. 确认路径，按需勾选「创建桌面快捷方式」，点击「安装」。安装程序只为当前用户添加开始菜单入口。首次打开点羽会进入预览。
 
-**免安装使用**　下载 [便携版 ZIP](https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.0/Plumouse-1.0.0-Windows-x64.zip)，完整解压后运行 `Plumouse.exe`。请保留同目录的三个 DLL。
+![点羽安装向导中选择 D 盘后的安装位置](docs/install-location.png)
+
+**免安装使用**　下载 [便携版 ZIP](https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.1/Plumouse-1.0.1-Windows-x64.zip)，完整解压后运行 `Plumouse.exe`。请保留同目录的三个 DLL。
 
 **系统要求**　Windows 10（1607 起）或 11，x64 处理器。需要 [.NET Framework 4.8](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net48) 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)。安装程序会检测缺失的组件并提供微软下载页。
 
-**文件校验**　1.0.0 尚未进行代码签名，Windows 可能提示未知发布者。请核对来源，并在下载目录的 PowerShell 中运行以下命令，与 [SHA256SUMS.txt](https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.0/SHA256SUMS.txt) 对照。若不一致，请勿运行文件。
+**文件校验**　1.0.1 尚未进行代码签名，Windows 可能提示未知发布者。请核对来源，并在下载目录的 PowerShell 中运行以下命令，与 [SHA256SUMS.txt](https://github.com/YuXiXiYu55/Plumouse/releases/download/v1.0.1/SHA256SUMS.txt) 对照。若不一致，请勿运行文件。
 
 ```powershell
-Get-FileHash .\Plumouse-Setup-1.0.0-Windows-x64.exe -Algorithm SHA256
+Get-FileHash .\Plumouse-Setup-1.0.1-Windows-x64.exe -Algorithm SHA256
 ```
 
 ## 第一次使用
@@ -54,7 +56,9 @@ Get-FileHash .\Plumouse-Setup-1.0.0-Windows-x64.exe -Algorithm SHA256
 
 ## 更新和卸载
 
-从托盘退出点羽，再运行新安装包。重新运行安装程序也可补建桌面快捷方式。安装版保存在 `%LOCALAPPDATA%\Programs\Plumouse`。
+**从 C 盘迁到其他盘**　先右击托盘图标，选择「退出点羽」。运行 1.0.1 安装包，点「浏览…」选择新位置，确认后点「安装」。已安装 1.0.0 的用户无需先卸载。安装程序会更新快捷方式和 Windows 卸载入口，并清理原目录中的点羽程序文件。
+
+首次安装默认使用 `%LOCALAPPDATA%\Programs\Plumouse`。重新安装会记住上次的位置，也可以补建桌面快捷方式。换盘只移动程序，收藏、方案和 WebView2 缓存仍在 `%LOCALAPPDATA%\Plumouse\WebView2`，通常位于 C 盘。
 
 在 Windows「设置 → 应用」中找到「点羽 Plumouse」即可卸载。便携版退出后可删除解压目录。两种版本共用本机配置，卸载会保留收藏和方案。
 
@@ -65,7 +69,7 @@ Get-FileHash .\Plumouse-Setup-1.0.0-Windows-x64.exe -Algorithm SHA256
 ```powershell
 npm ci
 .\tools\build.ps1 -RefreshArt -Test -Package
-.\dist\Plumouse-1.0.0\Plumouse.exe
+.\dist\Plumouse-1.0.1\Plumouse.exe
 ```
 
 首次构建会从 NuGet 下载并校验 WebView2 SDK。生成安装程序还需要 NSIS 3.13。可将 `PLUMOUSE_MAKENSIS` 设为 `makensis.exe` 的完整路径，然后运行 `.\tools\build.ps1 -Test -Installer`。安装版、便携版和校验文件输出到 `releases\`。

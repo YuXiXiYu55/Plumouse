@@ -47,7 +47,7 @@ namespace Plumouse
                         await Task.Delay(900);
                         Console.WriteLine("Host loaded "+web.Source+" "+web.Environment.BrowserVersionString);
                         await CheckPage(web,"document.querySelector('#name').textContent==='青锋' && !document.querySelector('#apply').disabled");
-                        await CheckPage(web,"document.querySelector('#version').textContent==='v1.0.0'");
+                        await CheckPage(web,"document.querySelector('#version').textContent==='v1.0.1'");
                         await CheckPage(web,"[...document.images].every(x=>x.naturalWidth>0)");
                         await CheckPage(web,"document.querySelectorAll('#themes .tile').length===4 && document.querySelector('#hero svg')");
                         using (var png=File.Create(".build/desktop-window.png"))
