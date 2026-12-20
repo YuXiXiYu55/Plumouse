@@ -4,6 +4,54 @@ const path = require('node:path');
 const launch = require('../tools/chromium.cjs');
 const url = pathToFileURL(path.resolve('ui/index.html')).href;
 
+async function gestures(browser) {
+  const page = await browser.newPage({reducedMotion:'no-preference'});
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
+  await page.goto(url);
+  await page.clock.pauseAt(new Date('2026-12-20T12:00:05Z'));
+  const field = await page.locator('#field').boundingBox();
+  const x=field.x+field.width/2, y=field.y+field.height/2;
+  const pixels=()=>page.locator('#fx').evaluate(c=>{
+    const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    let n=0;
+    for(let i=3;i<data.length;i+=4) if(data[i]>90)n++;
+    return n;
+  });
+  await page.keyboard.press('t');
+  for(const key of ['5','6']){
+    await page.keyboard.press(key);
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.clock.runFor(900);
+    if(key==='6'){
+      assert.equal(await page.getAttribute('#pointer .hands','opacity'),'1');
+      assert.equal(await page.getAttribute('#pointer .middle','visibility'),'visible');
+    }else assert.ok(await pixels()>20,'charging lightning');
+    await page.mouse.up();
+    await page.clock.runFor(120);
+    const charged=await pixels();
+    await page.clock.runFor(900);
+    assert.equal(await pixels(),0);
+    if(key==='6')assert.equal(await page.getAttribute('#pointer .hands','opacity'),'0');
+    await page.mouse.click(x,y);
+    await page.clock.runFor(120);
+    const tap=await pixels();
+    assert.ok(tap>20&&charged>tap,'charged effect is larger than a tap');
+    await page.clock.runFor(900);
+    await page.mouse.down();
+    await page.mouse.move(x+12,y);
+    await page.mouse.move(x,y);
+    await page.mouse.up();
+    await page.clock.runFor(120);
+    assert.equal(await pixels(),0,'drag cancelled');
+  }
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('PASS preview hold, release, drag cancellation and hand animation');
+}
+
 async function test() {
   const browser = await launch();
   try {
@@ -26,7 +74,7 @@ async function test() {
         if (command==='keep') trialMs=0;
         if (command==='restore') { config=null; trialMs=0; }
         queueMicrotask(()=>api.dispatchEvent(new MessageEvent('message',{
-          data:{config,trialMs,version:'1.0.1',hotkey:true}
+          data:{config,trialMs,version:'1.0.2',hotkey:true}
         })));
       };
       window.chrome.webview = api;
@@ -41,14 +89,14 @@ async function test() {
     await page.waitForSelector('#hero svg');
     assert.equal(await text('#desktopState'),'仅预览');
     await click('#identity');
-    assert.equal(await text('#version'),'v1.0.1');
+    assert.equal(await text('#version'),'v1.0.2');
     await key('Escape');
     await click('#settings'); await click('#calm'); await key('Escape');
     assert.equal(await checked('#trail'),false);
     assert.ok(await page.isDisabled('#trail'));
     await click('#settings'); await click('#calm'); await key('Escape');
     assert.equal(await checked('#trail'),true);
-    for (const [i,name] of ['青锋','奶糖','幻蝶','流火'].entries()) {
+    for (const [i,name] of ['青锋','奶糖','幻蝶','流火','雷神之锤','粉色线稿'].entries()) {
       await key(String(i+1));
       assert.equal(await text('#name'),name);
       await click('#field');
@@ -127,6 +175,7 @@ async function test() {
     }
     assert.deepEqual(errors,[]);
     console.log('PASS 9 desktop viewport sizes, no external requests or console errors');
+    await gestures(browser);
   } finally { await browser.close(); }
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

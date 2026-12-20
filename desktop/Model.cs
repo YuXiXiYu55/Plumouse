@@ -32,6 +32,8 @@ namespace Plumouse
         public string light { get; set; }
         public string a { get; set; }
         public int[][] impacts { get; set; }
+        public int[][] charged { get; set; }
+        public int[][] chain { get; set; }
     }
 
     public sealed class Configuration

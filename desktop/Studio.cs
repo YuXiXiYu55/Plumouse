@@ -22,7 +22,9 @@ namespace Plumouse
             {"brand/plumouse.svg","image/svg+xml"}, {"brand/plumouse-lockup.svg","image/svg+xml"},
             {"brand/app-icon.svg","image/svg+xml"}, {"preview/scenes/blade.webp","image/webp"},
             {"preview/scenes/paw.webp","image/webp"}, {"preview/scenes/butterfly.webp","image/webp"},
-            {"preview/scenes/star.webp","image/webp"}
+            {"preview/scenes/star.webp","image/webp"}, {"preview/scenes/hammer.webp","image/webp"},
+            {"preview/scenes/pink.webp","image/webp"}, {"ui/pink.png","image/png"},
+            {"ui/gestures.js","text/javascript; charset=utf-8"}
         };
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
@@ -35,7 +37,7 @@ namespace Plumouse
         readonly ToolStripMenuItem reset=new ToolStripMenuItem("恢复系统指针");
         readonly Timer trial=new Timer {Interval=120};
         readonly Icon brand;
-        bool cleaned, fullscreen, ready;
+        bool cleaned, fullscreen, ready, exiting;
         FormWindowState previousState;
         Rectangle previousBounds;
         internal CoreWebView2 Browser { get { return view.CoreWebView2; } }
@@ -66,7 +68,7 @@ namespace Plumouse
             reset.Click+=(s,e)=>Restore("已恢复系统指针");
             menu.Items.Add(reset);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("退出点羽",null,(s,e)=>Close());
+            menu.Items.Add("退出点羽",null,(s,e)=>ExitStudio());
             tray.ContextMenuStrip=menu;
             tray.MouseClick+=(s,e)=>{if (e.Button==MouseButtons.Left) BringBack();};
             trial.Tick+=(s,e)=>{
@@ -112,7 +114,7 @@ namespace Plumouse
                 web.ProcessFailed+=(s,a)=>{
                     if (a.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited ||
                         a.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited)
-                        BeginInvoke((Action)Close);
+                        BeginInvoke((Action)ExitStudio);
                 };
                 web.Navigate(Home);
             }
@@ -123,8 +125,29 @@ namespace Plumouse
                 if (testing) return;
                 MessageBox.Show(this,"点羽需要 Microsoft Edge WebView2 运行时和可写的本机用户目录。\n\n"+
                     ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
-                Close();
+                ExitStudio();
             }
+        }
+        internal void ExitStudio()
+        {
+            exiting=true;
+            Close();
+        }
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // Only the user's window close is a hide. Let shutdown, a failed
+            // WebView and explicit exit reach Dispose and restore the scheme.
+            if (!exiting && e.CloseReason==CloseReason.UserClosing)
+            {
+                e.Cancel=true;
+                HideToTray();
+            }
+            base.OnFormClosing(e);
+        }
+        void HideToTray()
+        {
+            Hide();
+            Publish("");
         }
         void Resource(object sender, CoreWebView2WebResourceRequestedEventArgs e)
         {
@@ -165,7 +188,7 @@ namespace Plumouse
                 switch (req.command)
                 {
                     case "ready": ready=true;Publish("");break;
-                    case "tray": Hide();Publish("");break;
+                    case "tray": HideToTray();break;
                     case "restore": Restore("已恢复系统指针");break;
                     case "keep":
                         Publish(session.KeepTrial() ? "已保留当前指针，退出点羽时恢复" : "试用已结束");
@@ -192,7 +215,7 @@ namespace Plumouse
             if (cleaned) return;
             reset.Enabled=session.Active!=null;
             tray.Text="点羽 Plumouse"+(reset.Enabled?" · "+session.Active.Art.name:"");
-            tray.Visible=!testing && (!Visible || reset.Enabled);
+            tray.Visible=!testing;
             trial.Enabled=session.IsTrial;
             if (!ready) return;
             Browser.PostWebMessageAsJson(Assets.Json.Serialize(new {

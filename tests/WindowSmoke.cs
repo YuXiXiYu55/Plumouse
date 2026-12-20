@@ -47,20 +47,26 @@ namespace Plumouse
                         await Task.Delay(900);
                         Console.WriteLine("Host loaded "+web.Source+" "+web.Environment.BrowserVersionString);
                         await CheckPage(web,"document.querySelector('#name').textContent==='青锋' && !document.querySelector('#apply').disabled");
-                        await CheckPage(web,"document.querySelector('#version').textContent==='v1.0.1'");
+                        await CheckPage(web,"document.querySelector('#version').textContent==='v1.0.2'");
                         await CheckPage(web,"[...document.images].every(x=>x.naturalWidth>0)");
-                        await CheckPage(web,"document.querySelectorAll('#themes .tile').length===4 && document.querySelector('#hero svg')");
+                        await CheckPage(web,"document.querySelectorAll('#themes .tile').length===6 && document.querySelector('#hero svg')");
+                        form.Close();
+                        Check(!form.Visible && !form.IsDisposed && fake.restored==0,"close to tray in preview");
+                        form.BringBack();
+                        await web.ExecuteScriptAsync("document.querySelectorAll('#themes .theme')[4].click()");
+                        await Task.Delay(650);
                         using (var png=File.Create(".build/desktop-window.png"))
                             await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,png);
                         await web.ExecuteScriptAsync("document.querySelectorAll('.theme')[2].click(); document.querySelector('#save').click(); document.querySelector('#saveForm').requestSubmit()");
                         await Task.Delay(200);
                         Check(fake.applied==0,"save does not apply");
                         await CheckPage(web,"JSON.parse(localStorage.getItem('plumouse.studio.v1')).presets[0].theme===2");
-                        await web.ExecuteScriptAsync("document.querySelector('#shortcut').click()");
+                        await web.ExecuteScriptAsync("document.querySelectorAll('#themes .theme')[4].click(); document.querySelector('#shortcut').click()");
                         await WaitFor(()=>fake.applied==1,"trial start");
                         await Task.Delay(200);
-                        await CheckPage(web,"document.querySelector('#desktopState').textContent.includes('秒后恢复')");
-                        await web.ExecuteScriptAsync("document.querySelector('#tray').click()");
+                        await CheckPage(web,"document.querySelector('#desktopState').textContent.includes('雷神之锤') && document.querySelector('#desktopState').textContent.includes('秒后恢复')");
+                        form.Close();
+                        Check(!form.IsDisposed && fake.restored==0,"close keeps trial alive");
                         await WaitFor(()=>!form.Visible,"tray");
                         using (var frames=new FrameClock(form))
                         {
@@ -77,9 +83,17 @@ namespace Plumouse
                         form.BringBack();
                         await Task.Delay(300);
                         await CheckPage(web,"document.querySelector('#desktopState').textContent==='仅预览'");
-                        await web.ExecuteScriptAsync("document.querySelector('#apply').click()");
+                        await web.ExecuteScriptAsync("document.querySelectorAll('#themes .theme')[5].click(); document.querySelector('#apply').click()");
                         await WaitFor(()=>fake.applied==2,"apply");
                         await Task.Delay(180);
+                        await CheckPage(web,"document.querySelector('#desktopState').textContent.includes('粉色线稿') && document.querySelector('#hero .drawing').getBBox().width>0");
+                        await web.ExecuteScriptAsync("document.querySelector('#tray').click()");
+                        await WaitFor(()=>!form.Visible,"tray button");
+                        form.BringBack();
+                        form.Close();
+                        Check(!form.Visible && !form.IsDisposed && fake.restored==1,"close keeps applied cursor");
+                        form.BringBack();
+                        await Task.Delay(200);
                         await CheckPage(web,"document.querySelector('#apply').dataset.action==='restore'");
                         fake.fail=true;
                         await web.ExecuteScriptAsync("document.querySelector('#apply').click()");
@@ -105,7 +119,9 @@ namespace Plumouse
                             layer.Present(rect);
                             layer.Hide();
                         }
-                        Console.WriteLine("PASS WebView2, storage, native bridge, tray hide/show, real 15s timer, restoration retry, layered window");
+                        form.Close();
+                        Check(!form.Visible && fake.restored==2,"keep persists when hidden");
+                        Console.WriteLine("PASS WebView2, storage, six themes, close to tray, reopen, 15s expiry, restoration retry, layered window");
                         exitCode=0;
                     }
                     catch (Exception e)
@@ -114,11 +130,11 @@ namespace Plumouse
                     }
                     if (exitCode!=0 && form.Browser!=null)
                         Console.WriteLine(await form.Browser.ExecuteScriptAsync("JSON.stringify([document.title,document.body.innerText.slice(0,300),[...performance.getEntriesByType('resource')].map(r=>[r.name,r.responseStatus])])"));
-                    form.Close();
+                    form.ExitStudio();
                 };
                 Application.Run(form);
             }
-            if (exitCode==0) Check(fake.restored==3,"window exit restoration");
+            if (exitCode==0) Check(fake.restored==3,"explicit tray exit restoration");
             return exitCode;
         }
     }

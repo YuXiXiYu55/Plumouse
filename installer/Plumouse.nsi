@@ -154,7 +154,7 @@ FunctionEnd
 Function Options
     !insertmacro MUI_HEADER_TEXT "安装点羽" "仅为当前 Windows 用户安装，并在开始菜单中添加点羽。"
     CreateFont $headerFont "Microsoft YaHei UI" 13 700
-    !insertmacro Summary "点羽  Plumouse  ${VERSION}" "青锋、奶糖、幻蝶、流火，四款动态指针。"
+    !insertmacro Summary "点羽  Plumouse  ${VERSION}" "六款动态指针，含一款标有 18+ 的可选主题。"
     ${NSD_CreateLabel} 0u 44u 100% 12u "安装位置"
     Pop $0
     ${NSD_CreateText} 0u 58u 78% 16u "$INSTDIR"
@@ -212,7 +212,7 @@ FunctionEnd
 Function Finish
     !insertmacro MUI_HEADER_TEXT "安装完成" "可随时从开始菜单搜索「点羽」打开应用。"
     !insertmacro Summary "一点，振翅。" "先在画布上试试单击、长按和拖动。"
-    ${NSD_CreateLabel} 0u 49u 100% 32u "选择「试用 15 秒」可在桌面上短暂体验。$\r$\n退出点羽时会恢复 Windows 保存的指针方案。"
+    ${NSD_CreateLabel} 0u 49u 100% 32u "点击窗口的 × 会将点羽收起到托盘。$\r$\n右击托盘图标，选择「退出点羽」可恢复系统指针。"
     Pop $0
     System::Call 'kernel32::OpenEventW(i 0x100000,i 0,w "Local\Plumouse.Show") p.r0'
     ${If} $0 P<> 0
@@ -409,7 +409,7 @@ Section "Uninstall"
         Delete "$DESKTOP\${APP}.lnk"
     ${EndIf}
     ${If} ${Errors}
-        !insertmacro StopWith "部分文件未能移除，请关闭点羽后重新卸载。"
+        !insertmacro StopWith "部分文件未能移除，请从托盘选择「退出点羽」后重新卸载。"
     ${EndIf}
     Delete "$INSTDIR\Uninstall.exe"
     DeleteRegKey HKCU "${KEY}"

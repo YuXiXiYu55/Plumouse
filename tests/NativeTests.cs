@@ -97,7 +97,7 @@ namespace Plumouse
             using (var session=new Session(fake,()=>clock))
             {
                 Check(fake.applied==0 && session.Active==null,"opt in");
-                foreach (var invalidate in new Action<Configuration>[] {c=>c.theme=4,c=>c.size=25,
+                foreach (var invalidate in new Action<Configuration>[] {c=>c.theme=Assets.Themes.Length,c=>c.theme=-1,c=>c.size=25,
                     c=>c.size=20,c=>c.size=100,c=>c.volume=0,c=>c.volume=101,c=>c.length=10,
                     c=>c.length=0,c=>c.power=-1,c=>c.power=3,c=>c.calm=true})
                 {
@@ -159,12 +159,12 @@ namespace Plumouse
         }
         static void EffectsBehavior()
         {
-            using (var canvas=new Bitmap(1280,470))
+            using (var canvas=new Bitmap(Assets.Themes.Length*320,470))
             using (var g=Graphics.FromImage(canvas))
             {
                 g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 g.Clear(Color.FromArgb(13,15,20));
-                for (int i=0;i<4;i++)
+                for (int i=0;i<Assets.Themes.Length;i++)
                 {
                     var c=Sample(i);
                     using (var audio=Effects.Chime(c))
@@ -178,14 +178,15 @@ namespace Plumouse
                     {
                         Check(fx.Bounds(0).IsEmpty,"idle");
                         for (int j=0;j<13;j++) fx.Move(new Point(x-140+j*11,225-j*6),j*15);
-                        fx.Press(new Point(x,145),185);
+                        int y=c.Art.charged!=null?200:145;
+                        fx.Press(new Point(x,y),185);
+                        if (c.Art.charged!=null) fx.Release(new Point(x,y),195);
                         var bounds=fx.Bounds(348);
-                        Check(bounds.Contains(x,145) && bounds.Width<=1600,"active bounds");
+                        Check(bounds.Contains(x,y) && bounds.Width<=1600,"active bounds");
                         fx.Draw(g,348);
-                        Check(canvas.GetPixel(x,145).GetBrightness()>.15,"effect pixels");
+                        Check(canvas.GetPixel(x,y).GetBrightness()>.15,"effect pixels");
+                        if (c.Art.charged!=null) fx.Press(new Point(x,150),360);
                         fx.Release(new Point(x,150),900);
-                        // The press has expired here. Check the release while all
-                        // four themes still have visible pixels in their tails.
                         Check(fx.Bounds(1500).Contains(x,150),"charged release");
                         Check(fx.Bounds(2200).IsEmpty,"idle after effect");
                     }
@@ -228,7 +229,75 @@ namespace Plumouse
                 }
                 canvas.Save(".build/native-effects.png",System.Drawing.Imaging.ImageFormat.Png);
             }
-            Console.WriteLine("PASS 4 stationary impacts, themed trails, charged release, idle, chimes");
+            Console.WriteLine("PASS stationary impacts, themed trails, charged release, idle, chimes");
+        }
+        static int VisiblePixels(Bitmap image,Rectangle box)
+        {
+            int count=0;
+            for (int y=box.Top;y<box.Bottom;y++)
+                for (int x=box.Left;x<box.Right;x++)
+                    if (image.GetPixel(x,y).A>60) count++;
+            return count;
+        }
+        static void ReleaseGestures()
+        {
+            var point=new Point(200,200);
+            var area=new Rectangle(0,0,400,400);
+            var upper=new Rectangle(0,0,400,120);
+            using (var image=new Bitmap(400,400))
+            using (var g=Graphics.FromImage(image))
+            foreach (int theme in new[]{4,5})
+            {
+                var c=Sample(theme);
+                c.trail=false;
+                c.size=96;
+                using (var fx=new Effects(c,1))
+                {
+                    fx.Press(point,0);
+                    g.Clear(Color.Transparent);
+                    fx.Draw(g,80);
+                    Check(VisiblePixels(image,area)==0,"no impact before release");
+                    fx.Draw(g,855);
+                    Check(VisiblePixels(image,new Rectangle(145,150,55,130))>30 &&
+                          VisiblePixels(image,new Rectangle(200,150,55,130))>30,"two-sided hold "+c.Art.name);
+                    fx.Move(new Point(209,200),870);
+                    fx.Release(point,900);
+                    Check(fx.Bounds(900).IsEmpty,"returning after drag does not fire");
+                    fx.Press(point,950);
+                    fx.Release(new Point(200,214),970);
+                    Check(fx.Bounds(970).IsEmpty,"release outside threshold");
+                    fx.Press(point,1000);
+                    fx.Release(point,1050);
+                    g.Clear(Color.Transparent);
+                    fx.Draw(g,1170);
+                    int single=VisiblePixels(image,upper);
+                    Check(single>0,"single tap paints above hotspot");
+                    if (theme==4)
+                    {
+                        fx.Press(point,1200);
+                        fx.Release(point,1250);
+                        g.Clear(Color.Transparent);
+                        fx.Draw(g,1370);
+                        Check(VisiblePixels(image,upper)>single*1.25,"double tap adds lightning branches");
+                    }
+                    Check(fx.Bounds(2300).IsEmpty,"short taps expire");
+                    fx.Press(point,2400);
+                    fx.Release(point,3300);
+                    g.Clear(Color.Transparent);
+                    fx.Draw(g,3420);
+                    Check(VisiblePixels(image,upper)>single*1.25,"charged burst exceeds tap "+c.Art.name);
+                    Check(fx.Bounds(4300).IsEmpty,"charge expires");
+                }
+                c.calm=true;
+                using (var fx=new Effects(c,1))
+                {
+                    fx.Press(point,0);
+                    Check(fx.Bounds(900).IsEmpty,"reduced motion skips charge");
+                    fx.Release(point,901);
+                    Check(!fx.Bounds(902).IsEmpty && fx.Bounds(1201).IsEmpty,"brief reduced motion feedback");
+                }
+            }
+            Console.WriteLine("PASS deferred hits, hold, double lightning, stronger release, drag cancel and reduced motion");
         }
         static int RunTestGuard(string[] args)
         {
@@ -280,7 +349,8 @@ namespace Plumouse
                 SessionBehavior();
                 KeepBehavior();
                 Console.WriteLine("PASS lifecycle, validation, trial, keep, late confirmation, rollback, exit");
-                for (int theme=0; theme<4; theme++)
+                Check(Assets.Themes.Length==6,"six themes");
+                for (int theme=0; theme<Assets.Themes.Length; theme++)
                 {
                     var c=Sample(theme);
                     foreach (bool calm in new[]{false,true})
@@ -291,6 +361,7 @@ namespace Plumouse
                     Console.WriteLine("PASS " + c.Art.name + " animated/static, pixels and hotspots");
                 }
                 EffectsBehavior();
+                ReleaseGestures();
                 ImpactMotion();
                 Protection();
                 return 0;

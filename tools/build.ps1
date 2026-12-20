@@ -27,7 +27,7 @@ Copy-Item -LiteralPath .build\sdk\LICENSE.txt -Destination "$app\WebView2-LICENS
 Copy-Item -LiteralPath .build\sdk\NOTICE.txt -Destination "$app\WebView2-NOTICE.txt"
 Copy-Item -LiteralPath docs\quickstart.txt -Destination "$app\README.txt"
 Copy-Item -LiteralPath LICENSE -Destination "$app\LICENSE.txt"
-$sources=Get-Item ui\plumouse.js,ui\index.html,tools\art.cjs
+$sources=Get-Item ui\plumouse.js,ui\gestures.js,ui\pink.png,ui\index.html,tools\art.cjs
 if ($RefreshArt -or !(Test-Path .build\art\themes.json) -or
     ($sources | Where-Object LastWriteTime -gt (Get-Item .build\art\themes.json).LastWriteTime)) {
     node tools/art.cjs
@@ -36,8 +36,11 @@ if ($RefreshArt -or !(Test-Path .build\art\themes.json) -or
 $resources=@(Get-Item ui\desktop.css,ui\plumouse.css,ui\desktop.js,ui\plumouse.js,ui\index.html,
     brand\plumouse.svg,brand\plumouse-lockup.svg,brand\app-icon.svg,preview\scenes\blade.webp,
     preview\scenes\paw.webp,preview\scenes\butterfly.webp,preview\scenes\star.webp,.build\art\themes.json)
-foreach ($i in 0..3) {
+$resources+=Get-Item ui\gestures.js,ui\pink.png,preview\scenes\hammer.webp,preview\scenes\pink.webp
+$themes=Get-Content -LiteralPath .build\art\themes.json -Raw | ConvertFrom-Json
+for ($i=0; $i -lt $themes.Count; $i++) {
     $resources+=Get-Item ".build\art\cursor$i.png",".build\art\burst$i.png",".build\art\trail$i.png"
+    if ($themes[$i].charged) { $resources+=Get-Item ".build\art\hold$i.png" }
 }
 $flags=@('/nologo','/utf8output','/codepage:65001','/optimize+','/platform:x64','/warnaserror+',
     '/r:System.Web.Extensions.dll','/win32icon:brand\plumouse.ico','/win32manifest:desktop\app.manifest')

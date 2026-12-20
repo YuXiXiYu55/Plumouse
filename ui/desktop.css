@@ -26,6 +26,32 @@ img{-webkit-user-drag:none}
 #volumeBox .slider{margin-top:8px}
 dialog{max-height:94svh;overflow-y:auto}
 #toast[hidden]{display:none}
+.mature{color:#ffe6f2;font:650 clamp(15px,1.3vw,22px)/1 "Segoe UI",sans-serif;letter-spacing:.04em;
+ border:2px solid #ffc5dfad;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;width:2.75em;
+ background:#39142e77;box-shadow:0 0 24px #ff86ba55}
+@media(min-width:821px){
+ #shelf[data-view=grid] #themes{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,.82vw,18px)}
+ #shelf[data-view=grid] #themes .thumb{height:65%}
+ #shelf[data-view=grid] #themes .info{display:block;left:11px;right:8px;bottom:10px}
+ #shelf[data-view=grid] #themes .info b{font-size:clamp(14px,1.2vw,18px)}
+ #shelf[data-view=grid] #themes .info small{display:block;margin-top:2px}
+ #shelf[data-view=grid] #themes .info b:after{display:none}
+ #shelf[data-view=grid] #themes .check{top:10px;left:9px;width:17px;height:17px}
+ #shelf[data-view=list] #themes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #shelf[data-view=list] #themes .info{max-width:calc(74% - 67px)}
+ #shelf[data-view=list] #themes .check{right:45px}
+ #shelf[data-view=list] #themes .miniaction{right:9px}
+}
+@media(min-width:821px) and (max-width:1120px){
+ #shelf[data-view=grid] #themes .thumb{height:69%;padding-top:10px}
+ #shelf[data-view=grid] #themes .thumb .piece{width:min(50%,calc(var(--thumb) * .42));top:27%}
+ #shelf[data-view=grid] #themes .miniaction{top:3px;right:3px}
+ #shelf[data-view=grid] #themes .check{top:8px;left:7px;width:15px;height:15px}
+ #shelf[data-view=grid] #themes .info{left:7px;right:7px;bottom:7px;text-align:center}
+ #shelf[data-view=grid] #themes .info b{font-size:13px}
+ #shelf[data-view=grid] #themes .info small{font-size:11px}
+ #shelf[data-view=list] #themes .info b{font-size:13px}
+}
 @media(min-width:821px){
  .block{padding:12px 0}
  .segment{margin-top:clamp(10px,1.45vh,18px)}

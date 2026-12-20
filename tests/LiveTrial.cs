@@ -88,7 +88,7 @@ namespace Plumouse
                         result=0;
                     }
                     catch (Exception e) { Console.Error.WriteLine(e); }
-                    finally { form.Close(); }
+                    finally { form.ExitStudio(); }
                 };
                 Application.Run(form);
             }

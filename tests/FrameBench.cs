@@ -13,7 +13,7 @@ namespace Plumouse
         {
             using (var image=new Bitmap(400,400))
             using (var g=Graphics.FromImage(image))
-            for (int i=0;i<4;i++)
+            for (int i=0;i<Assets.Themes.Length;i++)
             {
                 var c=Sample(i);
                 c.trail=false;
@@ -21,7 +21,7 @@ namespace Plumouse
                 {
                     var p=new Point(200,200);
                     fx.Press(p,0);
-                    fx.Release(p,1);
+                    fx.Release(p,0);
                     int changes=0, previous=0;
                     for (int f=0;f<=12;f++)
                     {
@@ -39,7 +39,7 @@ namespace Plumouse
                     Check(changes==12,c.Art.name+" impact advances every 1/60 s, changes in 200 ms = "+changes);
                 }
             }
-            Console.WriteLine("PASS smooth impact onset for all four themes");
+            Console.WriteLine("PASS smooth impact onset for all themes");
         }
 
         static double P95(double[] times,int count)
